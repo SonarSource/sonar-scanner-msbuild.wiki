@@ -17,10 +17,29 @@ S4MSB decides whether an MSBuild project contains test code or product code by l
 S4MSB will treat the project as containing test code if any of the following are true:
 * the project file contains the `MSTest` `ProjectTypeGuid`: `3AC096D0-A1C2-E12C-1390-A8335801FDAB`
 * the project file contains the legacy Service GUID `{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}` that is added by the Test Explorer to mark a project as a containing tests
-* the project file contains the `ProjectCapability` `TestContainer` (for new SDK-style MSBuild projects)
+* the project file contains the `ProjectCapability` `TestContainer` (for new SDK-style MSBuild projects). Note: this property can be set indirectly as a result of importing a NuGet package. See below for more information.
 * the project file name matches the RegEx set in the property `sonar.msbuild.testProjectPattern`, which by default is `.*Tests?\.(cs|vb)proj$`
 
 There are a few special project types for which MSBuild will create and build a temporary project (e.g. Microsoft Fakes, WPF) as part of the "main" build. Such temporary projects are ignored by S4MSB. The "main" project will be categorised and treated as normal.
+
+#### Importing third-party unit test NuGet packages
+It is possible for a project to be classified as a test project as a result of it referencing a third-party unit test NuGet package. This is because packages can add MSBuild targets into the build.
+
+For example, if your project references e.g. XUnit as follows:
+```
+<PackageReference Include="xunit" Version="2.4.1" />
+```
+... then the XUnit package will add a target to the build containing the following property assignment:
+```
+  <ItemGroup>
+    <ProjectCapability Include="TestContainer" />
+  </ItemGroup>
+```
+This will cause your project to be classified as a test project, and the MSBuild output will contain a message like the following:
+
+```
+Sonar: (MyProject.csproj) project has the ProjectCapability 'TestContainer' -> test project
+```
 
 ### Explicit setting the project type
 It is possible to explicitly mark a project as being a test/product project by setting the MSBuild property `SonarQubeTestProject` to `true` or `false` e.g.
