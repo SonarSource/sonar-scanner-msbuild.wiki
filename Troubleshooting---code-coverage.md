@@ -3,7 +3,7 @@
 - [[Coverage & Test Data] Generate Reports for C#, VB.net](https://community.sonarsource.com/t/coverage-test-data-generate-reports-for-c-vb-net/9871) - get up to speed on how to import code coverage for your .NET project.
 - [[Coverage] Troubleshooting guide for .NET code coverage import](https://community.sonarsource.com/t/coverage-troubleshooting-guide-for-net-code-coverage-import/37151) - the most frequent problems regarding code coverage import, each with suggested solutions.
 
-### Other possible problems (maybe outdated)
+### Other possible problems
 
 #### No coverage shown for .NET Core reports
 
