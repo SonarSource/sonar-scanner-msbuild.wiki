@@ -1,6 +1,6 @@
-### Differences between analysis of test projects and product projects
-
 This page refers to the SonarScanner for .NET, also known as SonarScanner for MSBuild (S4MSB). You can read more about how to install and use it [here](https://redirect.sonarsource.com/doc/install-configure-scanner-msbuild.html).
+
+### Differences between analysis of test projects and product projects
 
 The Sonar Scanner for MSBuild ("S4MSB") analyses MSBuild projects containing product code differently from projects containing test code.
 
