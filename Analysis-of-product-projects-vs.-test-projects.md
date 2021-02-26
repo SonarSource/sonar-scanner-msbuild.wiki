@@ -1,4 +1,4 @@
-This page refers to the SonarScanner for .NET, also known as SonarScanner for MSBuild (S4MSB). You can read more about how to install and use it [here](https://redirect.sonarsource.com/doc/install-configure-scanner-msbuild.html).
+This page refers to the SonarScanner for .NET, also known as SonarScanner for MSBuild (S4MSB). You can read more about how to install and use it in the ["SonarScanner for .NET documentation"](https://redirect.sonarsource.com/doc/install-configure-scanner-msbuild.html).
 
 ### Differences between analysis of test projects and product projects
 
