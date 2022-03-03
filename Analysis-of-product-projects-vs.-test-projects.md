@@ -76,7 +76,7 @@ Sonar: (MyProject.csproj) project has the ProjectCapability 'TestContainer' -> t
 ```
 
 ### Understanding why a project was categorised in a particular way
-S4NET writes information about the project categorisation to the output log. The information will appear in logs at `Normal` verbosity or greater.
+S4NET writes information about the project categorisation to the MSBuild output log. The information will appear in logs at `Normal` verbosity or greater.
 NB this logging was added in S4NET [v4.7](https://github.com/SonarSource/sonar-scanner-msbuild/releases/tag/4.7.0.2295).
 
 #### Examples
