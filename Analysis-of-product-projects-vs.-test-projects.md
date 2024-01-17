@@ -109,3 +109,12 @@ SonarQubeCategoriseProject:
   Sonar: (SonarQube.Client.Tests.csproj) Project categorized. SonarQubeTestProject=True
 ...
 ```
+
+Please note that when a file is categorized as a test, you will see such logs during the END step when using verbose mode (see `sonar.verbose` in BEGIN step [command line parameters](https://docs.sonarsource.com/sonarqube/9.8/analyzing-source-code/scanners/sonarscanner-for-dotnet/#begin)).
+
+```
+DEBUG: 'foo/bar/baz/SomeClass.cs' generated metadata as test  with charset 'UTF-8'
+DEBUG: 'foo\bar\baz\SomeClass.cs' indexed as test with language 'cs'
+```
+
+
