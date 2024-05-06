@@ -1,69 +1,77 @@
-This page refers to the SonarScanner for .NET (S4NET), also known as SonarScanner for MSBuild (S4MSB). You can read more about how to install and use it in the ["SonarScanner for .NET documentation"](https://redirect.sonarsource.com/doc/install-configure-scanner-msbuild.html).
+This page refers to the SonarScanner for .NET, formerly known as SonarScanner for MSBuild (or S4MSB). You can read more about how to install and use it in the SonarScanner for .NET documentation in [SonarQube](https://docs.sonarsource.com/sonarqube/latest/analyzing-source-code/scanners/sonarscanner-for-dotnet), or on [SonarCloud](https://docs.sonarsource.com/sonarcloud/advanced-setup/ci-based-analysis/sonarscanner-for-net/).
 
 ### Analyzer references
 
-* the `SonarAnalyzer.CSharp`/`SonarAnalyzer.VB` analyzers will be added to the build even if those analyzers are not referenced in the MSBuild project (S4NET will add references to those analyzers on the fly during the build). The set of rules that is executed is determined by the project type and Quality Profile for the Sonar project in SonarQube/SonarCloud.
-* any third-party analyzers referenced by the MSBuild project will be executed as part of the build (e.g. via NuGet package references). Issues from those analyzers will be uploaded to SonarQube/SonarCloud as [External Issues](https://sonarcloud.io/documentation/analysis/external-issues/). You can configure the third-party analyzer rules as normal using a `Ruleset`. During the build, S4NET will merge your custom ruleset with a ruleset generated from the Quality Profile. In the event of a conflict, the settings in the generated ruleset take precedence.
+* The SonarScanner for .NET adds the SonarAnalyzer.CSharp and SonarAnalyzer.VB analyzers on the fly during the build, even if they are not specifically referenced in the .NET project. The set of rules to execute is determined by the project type and quality profile defined on the server.
+* All third-party analyzers referenced by the .NET project (for example, via NuGet package references) will be executed as part of the build. Issues from those analyzers will be uploaded to [SonarQube](https://docs.sonarsource.com/sonarqube/latest/analyzing-source-code/importing-external-issues/external-analyzer-reports/) or [SonarCloud](https://docs.sonarsource.com/sonarcloud/enriching/external-analyzer-reports/). You can configure the third-party rules as you normally would using a [rule set](https://learn.microsoft.com/en-us/visualstudio/code-quality/using-rule-sets-to-group-code-analysis-rules?view=vs-2019) or [EditorConfig file](https://learn.microsoft.com/en-us/visualstudio/ide/create-portable-custom-editor-options?view=vs-2022). \
+\
+During the build, SonarScanner for .NET will merge your custom rule set with a rule set generated from the quality profile. In the event of a conflict, the settings in the generated rule set take precedence.
 
-### Differences between analysis of test projects and product projects
+## Differences between analysis of main projects and test projects
 
-The S4NET analyses MSBuild projects containing product code differently from projects containing test code.
+The Sonarscanner for .NET analyzes main projects differently from test projects.
 
-#### Analysis of product projects
+* Main projects implement new functionalities; an example would be a project for production or tooling.
+* Test projects test functionalities implemented by main projects and are typically using a test framework.
 
-* Analysis rules will be run against product projects, and the issues raised will be uploaded to SonarQube/SonarCloud.
-* Only rules related to product code will be executed.
-* Metrics and Lines of Code ("LOC") limit for commercial versions of SonarQube or private SonarCloud projects are calculated.
+#### Analysis of main projects
+
+* Analysis rules will be run against main projects unless the rule or project is explicitly excluded. Raised issues raised will be uploaded to SonarQube or SonarCloud.
+* Only the rules related to main project code will be executed.
+* The metrics for commercial versions of [SonarQube](https://docs.sonarsource.com/sonarqube/latest/user-guide/metric-definitions/) or private [SonarCloud](https://docs.sonarsource.com/sonarcloud/digging-deeper/metric-definitions/) projects are calculated.
+* Lines of Code (LOC) limits for commercial versions of [SonarQube](https://docs.sonarsource.com/sonarqube/latest/instance-administration/monitoring/lines-of-code/) or private [SonarCloud](https://docs.sonarsource.com/sonarcloud/managing-your-subscription/lines-of-code/) projects are calculated.
+* Syntax colorization and symbol highlighting are supported for both main projects and test projects.
 
 #### Analysis of test projects
 
-* Analysis rules will be run against test projects unless excluded (see below), and the issues raised will be uploaded to SonarQube/SonarCloud.
-* Only rules related to test code will be executed.
-* test projects do not count towards the Lines of Code ("LOC") limit for commercial versions of SonarQube or private SonarCloud projects.
-* Metrics and copy/paste detection data are not calculated for test projects, although syntax colorisation and symbol highlighting are supported.
+* Analysis rules will be run against test projects unless the rule or project is explicitly excluded. Raised issues raised will be uploaded to SonarQube or SonarCloud.
+* Only the rules related to test code will be executed on test projects. Likewise, rules that are explicitly excluded will not be executed.
+* Test projects do not count towards the Lines of Code ("LOC") limit for commercial versions of SonarQube or private SonarCloud projects.
+* Metrics and copy/paste detection data are not calculated for test projects. 
+* Syntax colorization and symbol highlighting are supported for both main projects and test projects.
 
 #### Analysis of excluded test projects
 
-* All test projects are excluded from analysis on SonarQube up to version 8.8.
-* All test projects can be excluded from analysis on SonarCloud and SonarQube from version 8.9 by adding `/d:sonar.dotnet.excludeTestProjects=true` S4NET parameter.
-* Analysis rules are not run against excluded test projects i.e. no issues will be reported to SonarQube/SonarCloud. This is the case even if the test project references third-party NuGet analyzer packages - those analyzers will not be executed.
+* Analysis rules are not run against excluded test projects, no issues will be reported to SonarQube or SonarCloud. This is the case even if the test project references third-party NuGet analyzer packages; those analyzers will not be executed.
+* In SonarQube 9.9+ and on SonarCloud, all test projects can be excluded from analysis by adding the `/d:sonar.dotnet.excludeTestProjects=true` SonarScanner for .NET parameter in the command line.
+* In versions 8.8 and older, all test projects are excluded from analysis on SonarQube.
 
 #### Analysis of projects excluded with `<SonarQubeExclude>true</SonarQubeExclude>`
 
-* Any project can be excluded from analysis using `<SonarQubeExclude>true</SonarQubeExclude>`.
-* No analyzer rules, metrics, syntax colorisation, or symbol highlighting will be calculated.
+* Any project can be excluded from analysis using `<SonarQubeExclude>true</SonarQubeExclude>` in a project file.
+* No rule diagnostics, metrics, syntax colorization, or symbol highlighting will be calculated during the analysis. Excluding these can help to reduce the time it takes to run an analysis.
 
-### Explicit setting the project type
-It is possible to explicitly mark a project as being a test/product project by setting the MSBuild property `SonarQubeTestProject` to `true` or `false` e.g.
+## Explicit project categorization
+It is possible to explicitly mark a project as being a test project by setting the MSBuild property `SonarQubeTestProject` to `true` or `false` e.g.
 
 ```
 <PropertyGroup>
-  <!-- Project is not a test project -->
   <SonarQubeTestProject>false</SonarQubeTestProject>
 </PropertyGroup>
 ```
 Setting this property takes precedence over the default project categorization behavior.
 
-### Implicit project categorisation
-S4NET decides whether an MSBuild project contains test code or product code by looking at data in the project file. The categorization is done at the project level; i.e. either the code will be treated as all product code or all test code. It is not possible to treat some of the code as test code and some as product code.
+## Implicit project categorization
+SonarScanner for .NET decides whether a project contains main code or test code by looking at data in the project file. Categorization is assigned at the project level. In other words, all of the code within a project is considered _as main code or test code_; it is not possible to treat some of the code within the same project _as main code and other code as test code_.
 
-S4NET will treat the project as containing test code if any of the following are true:
-* The project file contains the `MSTest` `ProjectTypeGuid`: `3AC096D0-A1C2-E12C-1390-A8335801FDAB`
-* The project file contains the legacy Service GUID `{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}` that is added by the Test Explorer to mark a project as containing tests.
-* The project file contains the `ProjectCapability` `TestContainer` (for new SDK-style MSBuild projects). Note: this property can be set indirectly as a result of importing a NuGet package. See below for more information.
-* The project file name matches the RegEx set in the deprecated property sonar.msbuild.testProjectPattern
+The SonarScanner for .NET will treat the project as containing test code if any of the following are true:
+* The project file contains the `MSTest ProjectTypeGuid`:`3AC096D0-A1C2-E12C-1390-A8335801FDAB`.
+* The project file contains the MSTest GUID (`{3AC096D0-A1C2-E12C-1390-A8335801FDAB}`) in the `ProjectTypeGuid` property.
+* The project file contains the legacy Service GUID (`{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}`) which is added by the Test Explorer to mark a project as containing tests.
+* The project file contains the `ProjectCapability TestContainer` for [SDK-style MSBuild projects](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview#project-files). Note: this property can be set indirectly as a result of importing a NuGet package. See below for more information.
+* The project file name matches the RegEx set in the deprecated property `sonar.msbuild.testProjectPattern`.
 * The project references a known unit test-related assembly. The list of recognized assemblies is [here](https://github.com/SonarSource/sonar-scanner-msbuild/blob/master/src/SonarScanner.MSBuild.Tasks/IsTestByReference.cs#L35).
 
-There are a few special project types for which MSBuild will create and build a temporary project (e.g. Microsoft Fakes, WPF) as part of the "main" build. Such temporary projects are ignored by S4NET. The "main" project will be categorized and treated as normal.
+There are a few special project types for which MSBuild will create and build a temporary project (e.g. Microsoft Fakes, WPF) as part of the "main" build. The SonarScanner for .NET ignores such temporary projects. The "main" project will be categorized and treated as normal.
 
-#### Importing third-party unit test NuGet packages
-It is possible for a project to be classified as a test project as a result of it referencing a third-party unit test NuGet package. This is because packages can add MSBuild targets into the build.
+### Importing third-party unit test NuGet packages
+A project can be classified as a test project because it references a third-party unit test NuGet package. Packages can add MSBuild targets into the build.
 
 For example, if your project references e.g. XUnit as follows:
 ```
 <PackageReference Include="xunit" Version="2.4.1" />
 ```
-... then the XUnit package will add a target to the build containing the following property assignment:
+Then the XUnit package will add a target to the build containing the following property assignment:
 ```
   <ItemGroup>
     <ProjectCapability Include="TestContainer" />
@@ -75,18 +83,18 @@ This will cause your project to be classified as a test project, and the MSBuild
 Sonar: (MyProject.csproj) project has the ProjectCapability 'TestContainer' -> test project
 ```
 
-### Understanding why a project was categorised in a particular way
-S4NET writes information about the project categorization to the MSBuild output log. The information will appear in logs at `normal` verbosity or greater.
+## Project categorization
+SonarScanner for .NET writes information about the project categorization to the MSBuild output log. The information will appear in logs at `normal` verbosity or greater.
 
-The default logging verbosity when building with `MSBuild.exe` is `normal`, so the categorization messages will usually be logged automatically.
+When building with `MSBuild.exe`, the default logging verbosity is `normal`. Therefore, the categorization messages will be logged automatically by default.
 
-However, the default logging verbosity when building with `dotnet build` is `minimal` so you would have to increase the logging verbosity to see the categorization messages e.g. by passing `-v:n` argument to `dotnet build`.
+When building with `dotnet build`, the default logging verbosity is `minimal`. Therefore, you must increase the logging verbosity to see categorization messages; this is achieved, for example, by passing a `-v:n` argument to `dotnet build`. For reference, here is the Microsoft documentation on [.NET build options](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-build#options).
 
-NB this logging was added in S4NET [v4.7](https://github.com/SonarSource/sonar-scanner-msbuild/releases/tag/4.7.0.2295).
+Please note that this log output was added to SonarScanner for .NET in [v4.7](https://github.com/SonarSource/sonar-scanner-msbuild/releases/tag/4.7.0.2295).
 
 
 #### Examples
-The following examples are taken from the analysis of the [SonarLint for Visual Studio](https://github.com/sonarsource/sonarlint-visualstudio) repo:
+The following examples are taken from an analysis setup used in the [SonarLint for Visual Studio](https://github.com/sonarsource/sonarlint-visualstudio) repository:
 
 ```
 ...
@@ -110,7 +118,7 @@ SonarQubeCategoriseProject:
 ...
 ```
 
-Please note that when a file is categorized as a test, you will see such logs during the END step when using verbose mode (see `sonar.verbose` in BEGIN step [command line parameters](https://docs.sonarsource.com/sonarqube/9.8/analyzing-source-code/scanners/sonarscanner-for-dotnet/#begin)).
+Please note that when a file is categorized as a test, verbose mode will show similar logs in the END step. for more details, please check `sonar.verbose` in the list of [command line parameters](https://docs.sonarsource.com/sonarqube/latest/analyzing-source-code/scanners/sonarscanner-for-dotnet/#begin) for the BEGIN step.
 
 ```
 DEBUG: 'foo/bar/baz/SomeClass.cs' generated metadata as test  with charset 'UTF-8'
