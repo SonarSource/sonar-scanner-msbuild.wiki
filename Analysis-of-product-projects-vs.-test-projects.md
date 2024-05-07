@@ -1,4 +1,4 @@
-This page refers to the SonarScanner for .NET, formerly known as SonarScanner for MSBuild (or S4MSB). You can read more about how to install and use it in the SonarScanner for .NET documentation in [SonarQube](https://docs.sonarsource.com/sonarqube/latest/analyzing-source-code/scanners/sonarscanner-for-dotnet), or on [SonarCloud](https://docs.sonarsource.com/sonarcloud/advanced-setup/ci-based-analysis/sonarscanner-for-net/).
+This page refers to the SonarScanner for .NET, formerly known as SonarScanner for MSBuild (or S4MSB). You can read more about how to install and use it in the [SonarQube](https://docs.sonarsource.com/sonarqube/latest/analyzing-source-code/scanners/sonarscanner-for-dotnet) or [SonarCloud documentation](https://docs.sonarsource.com/sonarcloud/advanced-setup/ci-based-analysis/sonarscanner-for-net/) about the SonarScanner for .NET.
 
 ### Analyzer references
 
